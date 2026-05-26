@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/app_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="12dp">
+
+        <TextView
+            android:id="@+id/exifValue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_metric_row"
+            android:padding="14dp"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            tools:text="EXIF 메타데이터 있음" />
+
+        <TextView
+            android:id="@+id/deviceValue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_metric_row"
+            android:padding="14dp"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            tools:text="촬영 기기: Apple iPhone" />
+
+        <TextView
+            android:id="@+id/capturedAtValue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_metric_row"
+            android:padding="14dp"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            tools:text="촬영 시간: 2026:05:26 18:42:01" />
+
+        <TextView
+            android:id="@+id/gpsValue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_metric_row"
+            android:padding="14dp"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            tools:text="GPS: 없음" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

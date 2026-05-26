@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="app_background">#F6F8FB</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="brand_primary">#204B57</color>
+    <color name="brand_primary_dark">#12323B</color>
+    <color name="brand_accent">#D97706</color>
+    <color name="text_primary">#17202A</color>
+    <color name="text_secondary">#5F6C7B</color>
+    <color name="line_soft">#DFE5EC</color>
+    <color name="preview_fill">#E9EEF4</color>
+    <color name="success">#1F8A5B</color>
+    <color name="danger">#B42318</color>
+</resources>

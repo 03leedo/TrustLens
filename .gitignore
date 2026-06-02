@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+/ml/datasets/
+/ml/runs/
+/.venv/
+__pycache__/
+*.pyc

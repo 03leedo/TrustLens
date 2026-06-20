@@ -8,12 +8,13 @@ import androidx.lifecycle.lifecycleScope
 import com.example.termproject.data.model.AnalysisResult
 import com.example.termproject.data.repository.AnalysisRepository
 import com.example.termproject.databinding.ActivityResultBinding
-import com.example.termproject.ui.result.ResultExifFragment
-import com.example.termproject.ui.result.ResultOcrFragment
+import com.example.termproject.ui.result.ResultDistributionFragment
+import com.example.termproject.ui.result.ResultForensicsFragment
 import com.example.termproject.ui.result.ResultPage
 import com.example.termproject.ui.result.ResultPagerAdapter
 import com.example.termproject.ui.result.ResultSummaryFragment
 import com.google.android.material.tabs.TabLayoutMediator
+import com.google.gson.Gson
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -54,32 +55,43 @@ class ResultActivity : AppCompatActivity() {
     private fun render(result: AnalysisResult) = with(binding) {
         previewImage.setImageURI(Uri.parse(result.imageUri))
         createdAtText.text = DATE_FORMAT.format(Date(result.createdAt))
-        val signal = listOf(
-            "텍스트 ${result.textDetected.asSignal()}",
-            "웹 ${result.webMatch.asSignal()}",
-            "EXIF ${if (result.exif.hasMetadata) "있음" else "없음"}",
-        ).joinToString(" · ")
+        val webSummary = when (result.webMatch) {
+            true -> "동일 이미지 발견 · ${result.webResultCount ?: result.exactMatches.size}건"
+            false -> "동일 이미지 없음"
+            null -> "검색 미완료\n${result.remoteStatus}"
+        }
         val pages = listOf(
             ResultPage(
-                title = "요약",
+                title = "종합 리포트",
                 fragment = ResultSummaryFragment.newInstance(
-                    aiScore = result.aiScore.asPercent(),
-                    aiStatus = result.aiStatus,
-                    signal = signal,
+                    ai = "AI 생성 확률: ${result.aiScore.asPercent()}\n${result.aiStatus}",
+                    web = webSummary,
+                    ela = "참고용 표시 · ${result.ela.status}",
+                    imageCondition = "${result.imageCondition.status}\n${result.imageCondition.detail}",
                     report = result.finalReport,
                 ),
             ),
             ResultPage(
-                title = "OCR",
-                fragment = ResultOcrFragment.newInstance(result.ocrText.ifBlank { "없음" }),
+                title = "동일 이미지",
+                fragment = ResultDistributionFragment.newInstance(
+                    matchesJson = Gson().toJson(result.exactMatches),
+                    remoteStatus = result.remoteStatus,
+                ),
             ),
             ResultPage(
-                title = "EXIF",
-                fragment = ResultExifFragment.newInstance(
-                    exif = "EXIF 메타데이터: ${if (result.exif.hasMetadata) "있음" else "없음"}",
-                    device = "촬영 기기: ${result.exif.device}",
-                    capturedAt = "촬영 시간: ${result.exif.capturedAt}",
-                    gps = "GPS: ${if (result.exif.hasGps) "있음" else "없음"}",
+                title = "참고 정보",
+                fragment = ResultForensicsFragment.newInstance(
+                    ela = "ELA 압축 차이 지표: ${result.ela.score.asPercent()} · ${result.ela.status}",
+                    elaDetail = result.ela.detail,
+                    elaHeatmap = result.ela.heatmapUri,
+                    elaOverlay = result.ela.overlayUri,
+                    imageCondition = "${result.imageCondition.status}\n${result.imageCondition.detail}",
+                    exif = listOf(
+                        "메타데이터: ${if (result.exif.hasMetadata) "있음" else "없음"}",
+                        "촬영 기기: ${result.exif.device}",
+                        "촬영 시간: ${result.exif.capturedAt}",
+                        "GPS: ${if (result.exif.hasGps) "있음" else "없음"}",
+                    ).joinToString("\n"),
                 ),
             ),
         )
@@ -98,13 +110,6 @@ class ResultActivity : AppCompatActivity() {
 
     private fun Float?.asPercent(): String =
         this?.let { "${(it * 100).roundToInt()}%" } ?: "--"
-
-    private fun Boolean?.asSignal(): String =
-        when (this) {
-            true -> "감지됨"
-            false -> "없음"
-            null -> "대기"
-        }
 
     companion object {
         const val EXTRA_HISTORY_ID = "extra_history_id"

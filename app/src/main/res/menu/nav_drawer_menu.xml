@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_analyze"
+        android:icon="@drawable/ic_scan"
+        android:title="이미지 분석" />
+    <item
+        android:id="@+id/nav_history"
+        android:icon="@drawable/ic_history"
+        android:title="최근 분석" />
+    <item
+        android:id="@+id/nav_clear_history"
+        android:icon="@drawable/ic_delete"
+        android:title="이력 전체 삭제" />
+</menu>

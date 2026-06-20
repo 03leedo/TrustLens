@@ -14,6 +14,7 @@ import java.util.Locale
 
 class HistoryAdapter(
     private val onClick: (AnalysisHistoryEntity) -> Unit,
+    private val onDelete: (AnalysisHistoryEntity) -> Unit,
 ) : ListAdapter<AnalysisHistoryEntity, HistoryAdapter.HistoryViewHolder>(DiffCallback) {
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HistoryViewHolder {
         val binding = ItemAnalysisHistoryBinding.inflate(
@@ -21,7 +22,7 @@ class HistoryAdapter(
             parent,
             false,
         )
-        return HistoryViewHolder(binding, onClick)
+        return HistoryViewHolder(binding, onClick, onDelete)
     }
 
     override fun onBindViewHolder(holder: HistoryViewHolder, position: Int) {
@@ -31,26 +32,23 @@ class HistoryAdapter(
     class HistoryViewHolder(
         private val binding: ItemAnalysisHistoryBinding,
         private val onClick: (AnalysisHistoryEntity) -> Unit,
+        private val onDelete: (AnalysisHistoryEntity) -> Unit,
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: AnalysisHistoryEntity) = with(binding) {
             thumbnailImage.setImageURI(Uri.parse(item.imageUri))
             createdAtText.text = DATE_FORMAT.format(Date(item.createdAt))
-            scoreText.text = item.aiScore?.let { "AI ${(it * 100).toInt()}%" } ?: "AI --"
+            scoreText.text = "AI 생성 ${item.aiScore?.let { "${(it * 100).toInt()}%" } ?: "--"}"
             signalText.text = listOf(
+                "동일 이미지 ${item.webResultCount ?: 0}건",
+                "화질 ${item.conditionStatus}",
+                "ELA ${item.elaStatus}",
                 "EXIF ${if (item.exifExists) "있음" else "없음"}",
-                "텍스트 ${item.textDetected.label()}",
-                "웹 ${item.webMatch.label()}",
             ).joinToString(" · ")
             reportText.text = item.finalReport.lineSequence().firstOrNull().orEmpty()
             root.setOnClickListener { onClick(item) }
+            deleteButton.setOnClickListener { onDelete(item) }
         }
 
-        private fun Boolean?.label(): String =
-            when (this) {
-                true -> "감지"
-                false -> "없음"
-                null -> "대기"
-            }
     }
 
     private object DiffCallback : DiffUtil.ItemCallback<AnalysisHistoryEntity>() {

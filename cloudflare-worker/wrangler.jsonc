@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "trustlens-exact-match",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-20",
+  "vars": {
+    "CLOUDINARY_CLOUD_NAME": "dytzc4ofy"
+  }
+}

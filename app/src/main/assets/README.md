@@ -1,12 +1,12 @@
-Place the trained TensorFlow Lite model at `app/src/main/assets/model.tflite`.
+AI-generated image detection uses Hive's API. Exact web matches use SerpApi's
+Google Lens Exact Matches API when a public image URL is available. ELA is a
+reference visualization only and is not treated as an authenticity verdict.
 
-The app expects a MobileNetV2-style binary classifier with a single float output:
+The bundled image-quality model is:
 
-- `0.0`: likely real
-- `1.0`: likely AI-generated or manipulated
+- `app/src/main/assets/image_condition_multilabel.tflite`
+- `app/src/main/assets/image_condition_multilabel_config.json`
 
-You can generate and copy this file with:
-
-```powershell
-python ml\train_cifake_mobilenetv2.py --data-dir ml\datasets\cifake --copy-to-android
-```
+It reports visible `blurred`, `noisy`, `low_light`, `overcompressed`, and
+`low_contrast` limitations independently. `normal` is shown only when no
+degradation label crosses its validation-calibrated threshold.

@@ -1,0 +1,26 @@
+{
+  "image_size": 224,
+  "seed": 42,
+  "koniq_manifest_dir": "ml/image_condition/outputs/manifests",
+  "lol_root": "ml/datasets/raw/LOL-v2",
+  "realblur_search_root": "ml/datasets/raw",
+  "processed_real_root": "ml/datasets/processed/image_condition_v2_real",
+  "manifest_dir": "ml/image_condition/outputs_v2/manifests",
+  "output_dir": "ml/image_condition/outputs_v2",
+  "lol_train_val_ratio": 0.9,
+  "realblur_split": {
+    "train": 0.7,
+    "val": 0.15
+  },
+  "training": {
+    "batch_size": 32,
+    "head_epochs": 3,
+    "fine_tune_epochs": 5,
+    "head_learning_rate": 0.0003,
+    "fine_tune_learning_rate": 0.00002,
+    "fine_tune_layers": 30,
+    "dropout": 0.2,
+    "early_stopping_patience": 3,
+    "warm_start_model": "ml/image_condition/outputs/checkpoints/best_model.keras"
+  }
+}

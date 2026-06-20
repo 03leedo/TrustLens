@@ -81,5 +81,15 @@
                 android:textSize="14sp"
                 tools:text="AI 생성 또는 편집 가능성이 높게 나타났습니다." />
         </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/deleteButton"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="분석 이력 삭제"
+            android:padding="10dp"
+            android:src="@drawable/ic_delete" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

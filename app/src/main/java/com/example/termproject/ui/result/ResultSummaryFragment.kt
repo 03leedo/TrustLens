@@ -16,32 +16,35 @@ class ResultSummaryFragment : Fragment() {
     ): View {
         val binding = FragmentResultSummaryBinding.inflate(inflater, container, false)
         val args = requireArguments()
-        binding.aiScoreValue.text = args.getString(ARG_AI_SCORE).orEmpty()
-        binding.aiStatusValue.text = args.getString(ARG_AI_STATUS).orEmpty()
-        binding.signalValue.text = args.getString(ARG_SIGNAL).orEmpty()
+        binding.aiScoreValue.text = args.getString(ARG_AI).orEmpty()
+        binding.webValue.text = args.getString(ARG_WEB).orEmpty()
+        binding.elaValue.text = args.getString(ARG_ELA).orEmpty()
+        binding.imageConditionValue.text = args.getString(ARG_IMAGE_CONDITION).orEmpty()
         binding.reportText.text = args.getString(ARG_REPORT).orEmpty()
         return binding.root
     }
 
     companion object {
-        private const val ARG_AI_SCORE = "arg_ai_score"
-        private const val ARG_AI_STATUS = "arg_ai_status"
-        private const val ARG_SIGNAL = "arg_signal"
+        private const val ARG_AI = "arg_ai"
+        private const val ARG_WEB = "arg_web"
+        private const val ARG_ELA = "arg_ela"
+        private const val ARG_IMAGE_CONDITION = "arg_image_condition"
         private const val ARG_REPORT = "arg_report"
 
         fun newInstance(
-            aiScore: String,
-            aiStatus: String,
-            signal: String,
+            ai: String,
+            web: String,
+            ela: String,
+            imageCondition: String,
             report: String,
-        ): ResultSummaryFragment =
-            ResultSummaryFragment().apply {
-                arguments = bundleOf(
-                    ARG_AI_SCORE to aiScore,
-                    ARG_AI_STATUS to aiStatus,
-                    ARG_SIGNAL to signal,
-                    ARG_REPORT to report,
-                )
-            }
+        ) = ResultSummaryFragment().apply {
+            arguments = bundleOf(
+                ARG_AI to ai,
+                ARG_WEB to web,
+                ARG_ELA to ela,
+                ARG_IMAGE_CONDITION to imageCondition,
+                ARG_REPORT to report,
+            )
+        }
     }
 }

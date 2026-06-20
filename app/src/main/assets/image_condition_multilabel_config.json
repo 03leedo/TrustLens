@@ -1,0 +1,26 @@
+{
+  "model_version": 2,
+  "labels": [
+    "normal",
+    "blurred",
+    "noisy",
+    "low_light",
+    "overcompressed",
+    "low_contrast"
+  ],
+  "thresholds": {
+    "normal": 0.7,
+    "blurred": 0.1,
+    "noisy": 0.84,
+    "low_light": 0.26,
+    "overcompressed": 0.39,
+    "low_contrast": 0.4
+  },
+  "input_width": 224,
+  "input_height": 224,
+  "input_channels": 3,
+  "input_dtype": "float32",
+  "input_normalization": "pixel / 127.5 - 1.0",
+  "output": "independent sigmoid probabilities",
+  "normal_rule": "normal only when no degradation label meets its threshold"
+}

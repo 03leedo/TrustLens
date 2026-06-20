@@ -16,4 +16,10 @@ interface AnalysisHistoryDao {
 
     @Query("SELECT * FROM analysis_history WHERE id = :id")
     suspend fun findById(id: Long): AnalysisHistoryEntity?
+
+    @Query("DELETE FROM analysis_history WHERE id = :id")
+    suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM analysis_history")
+    suspend fun clearAll()
 }

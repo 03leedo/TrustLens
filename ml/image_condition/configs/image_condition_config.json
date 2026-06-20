@@ -1,0 +1,26 @@
+{
+  "raw_search_root": "ml/datasets/raw",
+  "processed_root": "ml/datasets/processed/image_condition_v1",
+  "manifest_dir": "ml/image_condition/outputs/manifests",
+  "output_dir": "ml/image_condition/outputs",
+  "num_originals_total": 1500,
+  "normal_source_min_mos_quantile": 0.7,
+  "normal_source_min_quality_factor": 95,
+  "image_size": 224,
+  "seed": 42,
+  "split": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "training": {
+    "batch_size": 32,
+    "head_epochs": 8,
+    "fine_tune_epochs": 12,
+    "head_learning_rate": 0.001,
+    "fine_tune_learning_rate": 0.00005,
+    "fine_tune_layers": 30,
+    "dropout": 0.2,
+    "early_stopping_patience": 4
+  }
+}

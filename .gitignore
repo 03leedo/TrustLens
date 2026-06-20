@@ -15,6 +15,9 @@
 local.properties
 /ml/datasets/
 /ml/runs/
+/ml/external/
 /.venv/
+/.venv_ml/
+/.uv-cache/
 __pycache__/
 *.pyc

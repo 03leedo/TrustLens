@@ -29,11 +29,15 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "GOOGLE_VISION_API_KEY", "\"${localProperty("GOOGLE_VISION_API_KEY")}\"")
-        buildConfigField("String", "CLOVA_OCR_SECRET", "\"${localProperty("CLOVA_OCR_SECRET")}\"")
-        buildConfigField("String", "CLOVA_OCR_URL", "\"${localProperty("CLOVA_OCR_URL")}\"")
+        buildConfigField(
+            "String",
+            "EXACT_MATCH_WORKER_URL",
+            "\"${localProperty("EXACT_MATCH_WORKER_URL")}\"",
+        )
         buildConfigField("String", "GEMINI_API_KEY", "\"${localProperty("GEMINI_API_KEY")}\"")
         buildConfigField("String", "GEMINI_MODEL", "\"${localProperty("GEMINI_MODEL").ifBlank { "gemini-1.5-flash" }}\"")
+        buildConfigField("String", "HIVE_API_KEY", "\"${localProperty("HIVE_API_KEY")}\"")
+        buildConfigField("String", "HIVE_API_URL", "\"${localProperty("HIVE_API_URL").ifBlank { "https://api.thehive.ai/api/v3/hive/ai-generated-and-deepfake-content-detection" }}\"")
     }
 
     buildTypes {
@@ -70,6 +74,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.recyclerview)
+    implementation(libs.androidx.drawerlayout)
     implementation(libs.androidx.viewpager2)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)

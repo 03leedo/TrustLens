@@ -29,19 +29,23 @@ class ImageConditionClassifier(private val context: Context) {
             val config = loadConfig()
             val original = decodeOrientedBitmap(imageUri)
                 ?: return ImageConditionSummary(emptyList(), "화질 상태 분석 실패", "이미지를 읽을 수 없습니다.")
-            val prepared = prepareInput(original, config.inputWidth)
-            val probabilities = Array(1) { FloatArray(config.labels.size) }
-            Interpreter(loadModel(), Interpreter.Options().setNumThreads(4)).use { interpreter ->
+            val tileScores = Interpreter(loadModel(), Interpreter.Options().setNumThreads(4)).use { interpreter ->
                 val inputShape = interpreter.getInputTensor(0).shape()
                 require(inputShape.size == 4 && inputShape[1] == config.inputHeight && inputShape[2] == config.inputWidth) {
                     "모델 입력 크기와 설정이 다릅니다: ${inputShape.contentToString()}"
                 }
-                interpreter.run(prepared, probabilities)
+                createAnalysisTiles(original, config.inputWidth)
+                    .map { tile ->
+                        val probabilities = Array(1) { FloatArray(config.labels.size) }
+                        interpreter.run(prepareInput(tile.bitmap, config.inputWidth), probabilities)
+                        tile.name to config.labels.mapIndexed { index, label ->
+                            label to probabilities[0][index].coerceIn(0f, 1f)
+                        }.toMap()
+                    }
             }
 
-            val scores = config.labels.mapIndexed { index, label ->
-                label to probabilities[0][index].coerceIn(0f, 1f)
-            }.toMap()
+            val scores = aggregateScores(config.labels, tileScores)
+            val strongestTiles = strongestTileByLabel(config.labels, tileScores)
             val degradationLabels = config.labels
                 .filter { it != NORMAL_LABEL }
                 .filter { label -> scores.getValue(label) >= config.thresholds.getValue(label) }
@@ -61,9 +65,11 @@ class ImageConditionClassifier(private val context: Context) {
             }
             val detail = listOf(
                 "모델 점수: $scoreSummary",
+                "분석 방식: 전체 축소본과 ${tileScores.size - 1}개 구역 crop을 함께 확인했습니다.",
+                strongestTileSummary(degradationLabels, strongestTiles),
                 qualityAdvice(detected),
                 "참고: 이 모델은 최종 파일에 보이는 품질만 분석합니다. 실제 촬영 장소의 밝기, 카메라 설정, 촬영 의도까지 직접 측정하지는 않습니다.",
-            ).joinToString("\n")
+            ).filter(String::isNotBlank).joinToString("\n")
             ImageConditionSummary(
                 labels = detected,
                 status = status,
@@ -103,12 +109,37 @@ class ImageConditionClassifier(private val context: Context) {
         return if (matrix.isIdentity) bitmap else Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
     }
 
-    private fun prepareInput(original: Bitmap, size: Int): ByteBuffer {
+    private fun createAnalysisTiles(original: Bitmap, size: Int): List<AnalysisTile> {
+        val full = AnalysisTile("전체", Bitmap.createScaledBitmap(original, size, size, true))
         val side = minOf(original.width, original.height)
-        val left = (original.width - side) / 2
-        val top = (original.height - side) / 2
-        val cropped = Bitmap.createBitmap(original, left, top, side, side)
-        val scaled = Bitmap.createScaledBitmap(cropped, size, size, true)
+        val maxLeft = original.width - side
+        val maxTop = original.height - side
+        val regions = listOf(
+            CropRegion("중앙", maxLeft / 2, maxTop / 2),
+            CropRegion("좌상단", 0, 0),
+            CropRegion("우상단", maxLeft, 0),
+            CropRegion("좌하단", 0, maxTop),
+            CropRegion("우하단", maxLeft, maxTop),
+            CropRegion("상단", maxLeft / 2, 0),
+            CropRegion("하단", maxLeft / 2, maxTop),
+            CropRegion("좌측", 0, maxTop / 2),
+            CropRegion("우측", maxLeft, maxTop / 2),
+        ).distinctBy { it.left to it.top }
+
+        return listOf(full) + regions.map { region ->
+            AnalysisTile(
+                name = region.name,
+                bitmap = Bitmap.createBitmap(original, region.left, region.top, side, side),
+            )
+        }
+    }
+
+    private fun prepareInput(tile: Bitmap, size: Int): ByteBuffer {
+        val scaled = if (tile.width == size && tile.height == size) {
+            tile
+        } else {
+            Bitmap.createScaledBitmap(tile, size, size, true)
+        }
         val pixels = IntArray(size * size)
         scaled.getPixels(pixels, 0, size, 0, 0, size, size)
         return ByteBuffer.allocateDirect(size * size * CHANNELS * FLOAT_BYTES)
@@ -121,6 +152,34 @@ class ImageConditionClassifier(private val context: Context) {
                 }
                 rewind()
             }
+    }
+
+    private fun aggregateScores(
+        labels: List<String>,
+        tileScores: List<Pair<String, Map<String, Float>>>,
+    ): Map<String, Float> =
+        labels.associateWith { label ->
+            val values = tileScores.map { (_, scores) -> scores.getValue(label) }
+            if (label == NORMAL_LABEL) values.average().toFloat().coerceIn(0f, 1f) else values.maxOrNull() ?: 0f
+        }
+
+    private fun strongestTileByLabel(
+        labels: List<String>,
+        tileScores: List<Pair<String, Map<String, Float>>>,
+    ): Map<String, String> =
+        labels.associateWith { label ->
+            tileScores.maxByOrNull { (_, scores) -> scores.getValue(label) }?.first.orEmpty()
+        }
+
+    private fun strongestTileSummary(
+        labels: List<String>,
+        strongestTiles: Map<String, String>,
+    ): String {
+        if (labels.isEmpty()) return ""
+        val summary = labels.joinToString(" · ") { label ->
+            "${label.displayName()} ${strongestTiles.getValue(label)}"
+        }
+        return "강하게 감지된 구역: $summary"
     }
 
     private fun loadConfig(): ModelConfig =
@@ -178,6 +237,17 @@ class ImageConditionClassifier(private val context: Context) {
         val inputWidth: Int = 224,
         @SerializedName("input_height")
         val inputHeight: Int = 224,
+    )
+
+    private data class AnalysisTile(
+        val name: String,
+        val bitmap: Bitmap,
+    )
+
+    private data class CropRegion(
+        val name: String,
+        val left: Int,
+        val top: Int,
     )
 
     private companion object {

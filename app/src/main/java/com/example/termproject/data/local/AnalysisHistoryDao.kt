@@ -11,8 +11,11 @@ interface AnalysisHistoryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: AnalysisHistoryEntity): Long
 
+    @Query("SELECT * FROM analysis_history ORDER BY createdAt DESC")
+    fun observeAll(): Flow<List<AnalysisHistoryEntity>>
+
     @Query("SELECT * FROM analysis_history ORDER BY createdAt DESC LIMIT :limit")
-    fun observeRecent(limit: Int = 20): Flow<List<AnalysisHistoryEntity>>
+    fun observeRecent(limit: Int): Flow<List<AnalysisHistoryEntity>>
 
     @Query("SELECT * FROM analysis_history WHERE id = :id")
     suspend fun findById(id: Long): AnalysisHistoryEntity?

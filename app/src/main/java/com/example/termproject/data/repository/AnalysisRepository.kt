@@ -29,8 +29,11 @@ class AnalysisRepository private constructor(
     private val geminiReportClient: GeminiReportClient,
     private val reportComposer: ReportComposer,
 ) {
-    fun observeRecentHistory(): Flow<List<AnalysisHistoryEntity>> =
-        database.analysisHistoryDao().observeRecent()
+    fun observeAllHistory(): Flow<List<AnalysisHistoryEntity>> =
+        database.analysisHistoryDao().observeAll()
+
+    fun observeRecentHistory(limit: Int = 3): Flow<List<AnalysisHistoryEntity>> =
+        database.analysisHistoryDao().observeRecent(limit)
 
     suspend fun findHistory(id: Long): AnalysisResult? =
         withContext(Dispatchers.IO) {

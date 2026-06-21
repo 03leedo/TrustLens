@@ -83,7 +83,7 @@ class MainActivity : AppCompatActivity() {
         binding.navigationView.setNavigationItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_analyze -> binding.main.smoothScrollTo(0, 0)
-                R.id.nav_history -> binding.main.smoothScrollTo(0, binding.historyTitleText.top)
+                R.id.nav_history -> startActivity(Intent(this, HistoryActivity::class.java))
                 R.id.nav_guide -> showAnalysisGuide()
                 R.id.nav_clear_history -> confirmClearHistory()
             }

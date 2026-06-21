@@ -52,13 +52,18 @@ class ImageConditionClassifier(private val context: Context) {
                 else -> emptyList()
             }
             val status = when {
-                degradationLabels.isNotEmpty() -> "화질 제한 감지: ${degradationLabels.joinToString { it.displayName() }}"
-                detected == listOf(NORMAL_LABEL) -> "뚜렷한 화질 제한 없음"
-                else -> "화질 상태 불확실"
+                degradationLabels.isNotEmpty() -> "품질 저하 감지: ${degradationLabels.joinToString { it.displayName() }}"
+                detected == listOf(NORMAL_LABEL) -> "품질 양호"
+                else -> "품질 판단 보류"
             }
-            val detail = config.labels.joinToString(" · ") { label ->
+            val scoreSummary = config.labels.joinToString(" · ") { label ->
                 "${label.displayName()} ${(scores.getValue(label) * 100).roundToInt()}%"
-            } + ". 이 결과는 최종 파일에 보이는 화질 상태이며 촬영 당시 조도를 직접 측정하지 않습니다."
+            }
+            val detail = listOf(
+                "모델 점수: $scoreSummary",
+                qualityAdvice(detected),
+                "참고: 이 모델은 최종 파일에 보이는 품질만 분석합니다. 실제 촬영 장소의 밝기, 카메라 설정, 촬영 의도까지 직접 측정하지는 않습니다.",
+            ).joinToString("\n")
             ImageConditionSummary(
                 labels = detected,
                 status = status,
@@ -147,6 +152,23 @@ class ImageConditionClassifier(private val context: Context) {
             "overcompressed" -> "과도한 압축"
             "low_contrast" -> "저대비"
             else -> this
+        }
+
+    private fun qualityAdvice(labels: List<String>): String =
+        when {
+            labels.isEmpty() -> "해석: 정상 신호와 품질 저하 신호가 모두 뚜렷하지 않습니다. 원본 또는 더 선명한 파일이 있다면 다시 확인하는 것이 좋습니다."
+            labels == listOf(NORMAL_LABEL) -> "해석: 뚜렷한 흐림, 노이즈, 저조도, 과압축, 저대비가 보이지 않습니다. AI 분석과 동일 이미지 검색 결과를 비교적 안정적으로 참고할 수 있습니다."
+            else -> labels.joinToString("\n") { label -> "해석 - ${label.displayName()}: ${label.qualityImpact()}" }
+        }
+
+    private fun String.qualityImpact(): String =
+        when (this) {
+            "blurred" -> "피사체와 경계가 흐려져 작은 글자, 물체 경계, 세부 질감을 놓칠 수 있습니다. ELA나 AI 분석 결과를 단독으로 단정하지 않는 편이 좋습니다."
+            "noisy" -> "어두운 곳에서 생기는 잡음이나 센서 노이즈가 많으면 AI 생성 분석과 ELA 차이가 불안정해질 수 있습니다."
+            "low_light" -> "전체가 어둡거나 밝기 정보가 부족하면 세부 정보가 묻혀 웹 검색, ELA, AI 분석의 해석 신뢰도가 낮아질 수 있습니다."
+            "overcompressed" -> "메신저 전송이나 반복 저장으로 압축이 강하면 원본 흔적과 세부 질감이 사라져 ELA와 품질 해석을 조심해야 합니다."
+            "low_contrast" -> "밝고 어두운 차이가 작아 물체 경계가 약하게 보입니다. 흐림처럼 보이거나 세부 검출이 어려울 수 있습니다."
+            else -> "품질 저하가 감지되어 다른 분석 결과와 함께 조심해서 해석해야 합니다."
         }
 
     private data class ModelConfig(

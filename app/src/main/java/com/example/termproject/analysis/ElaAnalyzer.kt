@@ -22,7 +22,7 @@ class ElaAnalyzer(private val context: Context) {
             val formatNotice = if (isJpeg(imageUri)) {
                 ""
             } else {
-                " JPEG가 아닌 이미지는 새 JPEG 압축에 대한 반응을 표시하므로 해석 신뢰도가 더 낮습니다."
+                " 이 파일은 JPEG가 아니어서, ELA 결과는 원본 압축 이력보다 앱이 새로 만든 JPEG 압축 차이에 더 가깝습니다."
             }
 
             ElaSummary(
@@ -33,9 +33,9 @@ class ElaAnalyzer(private val context: Context) {
                     else -> "압축 차이 신호 낮음"
                 },
                 detail = when {
-                    score >= HIGH_THRESHOLD -> "압축 차이가 큰 영역이 보입니다. Heatmap에서 밝은 영역을 확인하되 조작 여부를 단정할 수는 없습니다."
-                    score >= MEDIUM_THRESHOLD -> "일부 영역의 압축 차이가 감지되었습니다. Heatmap은 조작 확률이 아니라 압축 차이 위치를 보여줍니다."
-                    else -> "압축 차이 신호가 약합니다. 합성 흔적이 없다는 뜻은 아니며, 한 번에 저장된 합성·AI·PNG 이미지는 낮게 나올 수 있습니다."
+                    score >= HIGH_THRESHOLD -> "이미지 안에서 JPEG 압축 반응이 크게 다른 영역이 보입니다. 밝게 표시된 부분은 다시 확인할 위치이며, 그 자체가 합성 또는 편집 확률은 아닙니다."
+                    score >= MEDIUM_THRESHOLD -> "일부 영역에서 압축 반응 차이가 보입니다. 재저장, 강한 압축, 그림자, 질감 차이에서도 나타날 수 있으므로 AI 생성 분석과 웹 유통 정보와 함께 참고하세요."
+                    else -> "압축 반응 차이가 작게 나타났습니다. 다만 AI 생성 이미지, PNG, 또는 이미 편집·합성된 뒤 하나의 새 이미지로 저장된 파일은 전체가 비슷하게 압축되어 ELA 차이가 작게 보일 수 있습니다."
                 } + formatNotice,
                 heatmapUri = heatmapUri,
                 overlayUri = overlayUri,

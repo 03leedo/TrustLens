@@ -11,6 +11,7 @@ import com.example.termproject.databinding.ItemAnalysisHistoryBinding
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 
 class HistoryAdapter(
     private val onClick: (AnalysisHistoryEntity) -> Unit,
@@ -37,7 +38,7 @@ class HistoryAdapter(
         fun bind(item: AnalysisHistoryEntity) = with(binding) {
             thumbnailImage.setImageURI(Uri.parse(item.imageUri))
             createdAtText.text = DATE_FORMAT.format(Date(item.createdAt))
-            scoreText.text = "AI 생성 ${item.aiScore?.let { "${(it * 100).toInt()}%" } ?: "--"}"
+            scoreText.text = "AI 생성 ${item.aiScore?.let { "${(it * 100).roundToInt()}%" } ?: "--"}"
             signalText.text = listOf(
                 "동일 이미지 ${item.webResultCount ?: 0}건",
                 "화질 ${item.conditionStatus}",

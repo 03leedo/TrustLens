@@ -79,7 +79,7 @@
                 android:maxLines="2"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp"
-                tools:text="AI 생성 또는 편집 가능성이 높게 나타났습니다." />
+                tools:text="AI 생성 확률은 낮게 분석되었습니다." />
         </LinearLayout>
 
         <ImageButton
